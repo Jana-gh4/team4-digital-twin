@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التوأم الرقمي في خمس دقائق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F6F9;   /* cool daylight base */
+    --white:#FFFFFF;
+    --ink:#15233F;     /* deep navy text */
+    --ink-2:#4A5873;   /* secondary text */
+    --line:#D5DEE8;
+    --blue:#1E5AA8;    /* blueprint / the twin */
+    --blue-soft:#E8F0FA;
+    --grid:#C9D8EA;
+    --sun:#F4A43A;     /* noon heat */
+    --heat:#C8414B;
+    --ok:#2E8F70;
+    --cold:#3A6FC4;
+    --display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+    --body:"IBM Plex Sans Arabic","Readex Pro",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{font-size:17px;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.7}
+  a{color:var(--blue)}
+  :focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+  .skip{position:absolute;inset-inline-start:-999px;top:0}
+  .skip:focus{inset-inline-start:8px;background:var(--white);padding:8px 12px;z-index:20}
+  h1,h2,h3{font-family:var(--display);line-height:1.25;margin:0 0 .5em;font-weight:600}
+  h1{font-size:clamp(2rem,6vw,3rem);font-weight:700}
+  h2{font-size:clamp(1.55rem,4.4vw,2.1rem)}
+  h3{font-size:1.1rem}
+  p{margin:0 0 1em}
+  .measure{max-width:38em}
+
+  /* ---------- header ---------- */
+  header.top{position:sticky;top:0;z-index:10;background:rgba(243,246,249,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .top-inner{max-width:980px;margin:0 auto;padding:10px 20px 8px;display:flex;align-items:center;gap:14px}
+  .brand{flex:1;font-family:var(--display);font-weight:600;font-size:1rem;display:flex;align-items:center;gap:10px}
+  .brand-mark{width:26px;height:26px;flex:none}
+  .lang-btn{font:600 .95rem var(--body);color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 16px;min-height:40px;cursor:pointer}
+  .lang-btn:hover{border-color:var(--ink)}
+  .progress{max-width:980px;margin:0 auto;padding:0 20px 10px;display:flex;align-items:center;gap:12px}
+  .segments{flex:1;display:flex;gap:4px}
+  .segments i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+  .segments i.done{background:var(--ink)}
+  .segments i.now{background:var(--blue)}
+  .progress-text{font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+
+  main{max-width:980px;margin:0 auto;padding:36px 20px 28px}
+  section.panel{display:none}
+  section.panel.active{display:block}
+
+  /* ---------- hero ---------- */
+  .hero-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0 26px}
+  .hero-pair figure{margin:0}
+  .hero-pair figcaption{font-size:.85rem;color:var(--ink-2);margin-top:6px}
+  .lead{font-size:1.15rem}
+  .prompt{font-family:var(--display);font-size:1.3rem;font-weight:600;line-height:1.5;padding-inline-start:18px;border-inline-start:4px solid var(--blue);margin:22px 0}
+  .note{font-size:.88rem;color:var(--ink-2)}
+
+  /* ---------- what ---------- */
+  .contrast{width:100%;border-collapse:separate;border-spacing:0;margin-top:22px;font-size:.95rem}
+  .contrast th,.contrast td{padding:12px 14px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+  .contrast thead th{font-family:var(--display);font-weight:600;border-bottom:2px solid var(--ink)}
+  .contrast thead th.twin-col{color:var(--blue);border-bottom-color:var(--blue)}
+  .contrast td.twin-col{background:var(--blue-soft);color:var(--ink);font-weight:500}
+  .contrast tbody th{font-weight:500;color:var(--ink-2)}
+
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 6px}
+  .pcard{border-radius:18px;padding:16px 18px}
+  .pcard.model{background:var(--white);border:1px solid var(--line)}
+  .pcard.twinc{background:var(--blue-soft);border:1.5px solid var(--blue)}
+  .pcard.twinc h3{color:var(--blue)}
+  .pcard svg{display:block;width:100%;height:auto;margin-bottom:10px}
+  .pcard p{margin:0 0 .4em}
+  .tag{font-size:.82rem;font-weight:600;color:var(--ink-2)}
+  .tag.live{color:var(--ok)}
+  .cite{font-size:.78em;font-weight:600;color:var(--blue);text-decoration:none;white-space:nowrap;margin-inline-start:2px}
+  .cite:hover{text-decoration:underline}
+  .disclaimer{font-size:.85rem;color:var(--ink-2);margin-top:14px}
+  .case div.safe.owner{border-radius:0 0 18px 18px;padding-top:0}
+  .case div.safe:not(.owner){border-radius:0}
+  .sources li{margin-bottom:6px}
+  .sources a{overflow-wrap:anywhere}
+
+  /* ---------- how (loop) ---------- */
+  .how{display:grid;grid-template-columns:260px 1fr;gap:34px;align-items:center;margin-top:18px}
+  .ring{width:100%;max-width:260px;justify-self:center}
+  ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  ol.steps li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:600 .9rem var(--display)}
+  ol.steps li.key::before{background:var(--blue);border-color:var(--blue);color:#fff}
+  ol.steps strong{font-family:var(--display);font-weight:600}
+  ol.steps span{color:var(--ink-2);font-size:.93rem}
+  .keynote{margin-top:22px;padding:16px 18px;background:var(--blue-soft);border-radius:12px}
+
+  /* ---------- try it ---------- */
+  .sim-label{display:inline-block;font-size:.85rem;color:var(--ink-2);background:var(--white);border:1px dashed var(--ink-2);border-radius:8px;padding:4px 12px;margin-bottom:16px}
+  .stepper{display:flex;gap:6px;margin:4px 0 8px}
+  .stepper button{flex:1;min-height:44px;font:500 .95rem var(--body);color:var(--ink-2);background:transparent;border:0;border-bottom:3px solid var(--line);cursor:pointer;padding:6px 4px}
+  .stepper button[aria-current="step"]{color:var(--ink);border-bottom-color:var(--blue);font-weight:600}
+  .instruction{font-family:var(--display);font-weight:600;font-size:1.08rem;margin:10px 0 18px}
+
+  .lab{display:grid;grid-template-columns:1fr 92px 1fr;gap:0;align-items:stretch}
+  .room{border-radius:18px;padding:16px 16px 12px;position:relative}
+  .room.real{background:var(--white);border:1px solid var(--line)}
+  .room.twin{background:var(--blue-soft);border:1.5px solid var(--blue)}
+  .room.twin.stale{border-style:dashed;border-color:var(--heat)}
+  .room-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .room-head h3{margin:0;font-size:1rem}
+  .room.twin .room-head h3{color:var(--blue)}
+  .room svg{display:block;width:100%;height:auto;margin:10px 0 8px}
+  .readout{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .temp{font-family:var(--display);font-weight:700;font-size:2.4rem;line-height:1}
+  .chip{border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600}
+  .chip.good{background:#DDF1E9;color:#1D6B52}
+  .chip.hot{background:#F9E0E2;color:#9E2B35}
+  .chip.cold{background:#DDE8F8;color:#264F91}
+  .facts{margin:10px 0 0;font-size:.88rem;display:grid;grid-template-columns:1fr auto;gap:4px 10px;color:var(--ink-2)}
+  .facts dd{margin:0;color:var(--ink);font-weight:600;text-align:end}
+  .energy{display:inline-flex;gap:3px;vertical-align:middle}
+  .energy i{width:9px;height:15px;border-radius:2px;background:var(--line)}
+  .energy i.on{background:var(--sun)}
+  .room.twin.stale .stale-tag{display:block}
+  .stale-tag{display:none;background:var(--heat);color:#fff;font-size:.78rem;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
+
+  .link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:.78rem;color:var(--ink-2);padding:0 6px}
+  .wire{position:relative;width:100%;height:3px;background:var(--ok);border-radius:2px;overflow:visible}
+  .link.off .wire{background:repeating-linear-gradient(90deg,var(--heat) 0 6px,transparent 6px 11px)}
+  .packet{position:absolute;top:-3.5px;width:10px;height:10px;border-radius:50%;background:var(--blue);opacity:0;inset-inline-start:0}
+  .link.flowing .packet{animation:flowX .8s ease-in-out forwards}
+  .link.flowing .packet:nth-child(2){animation-delay:.12s}
+  .link.flowing .packet:nth-child(3){animation-delay:.24s}
+  @keyframes flowX{0%{inset-inline-start:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{inset-inline-start:calc(100% - 10px);opacity:0}}
+  .link-state{font-weight:600;color:var(--ok)}
+  .link.off .link-state{color:var(--heat)}
+
+  .controls{margin-top:18px;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+  .control{margin:4px 0 16px}
+  .control label,.control .clabel{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:2px}
+  .control output{font-family:var(--display);font-weight:600;font-size:1.1rem}
+  input[type=range]{width:100%;height:40px;accent-color:var(--ink);cursor:pointer}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--blue);border-radius:12px;overflow:hidden}
+  .seg button{min-height:46px;font:500 .95rem var(--body);background:var(--white);color:var(--blue);border:0;border-inline-start:1px solid var(--grid);cursor:pointer}
+  .seg button:first-child{border-inline-start:0}
+  .seg button[aria-pressed="true"]{background:var(--blue);color:#fff;font-weight:600}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{min-height:46px;padding:9px 20px;border-radius:12px;font:600 .95rem var(--body);cursor:pointer;border:1.5px solid var(--ink);background:var(--white);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn.solid{background:var(--ink);color:#fff}
+  .btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.alert{border-color:var(--heat);color:var(--heat)}
+  .btn.quiet{border-color:transparent;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .feedback{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--paper);border-inline-start:4px solid var(--ok)}
+  .feedback.warn{border-inline-start-color:var(--sun)}
+  .feedback.bad{border-inline-start-color:var(--heat);background:#FBEFF0}
+  .feedback:empty{display:none}
+  .hidden{display:none !important}
+
+  /* ---------- campus ---------- */
+  .case{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:6px 22px 0;margin:8px 0 30px;overflow:hidden}
+  .case div{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .case div:last-child{border-bottom:0}
+  .case dt{font-family:var(--display);font-weight:600}
+  .case dd{margin:0}
+  .case div.safe{background:var(--blue-soft);margin:0 -22px;padding:14px 22px;border-bottom:0}
+  .roles{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:2px solid var(--ink)}
+  .roles > div{padding:14px 0;border-bottom:1px solid var(--line)}
+  .roles > div:nth-child(odd){padding-inline-end:22px}
+  .roles > div:nth-child(even){padding-inline-start:22px;border-inline-start:1px solid var(--line)}
+  .roles h3{font-size:1rem;margin-bottom:4px}
+  .roles p{margin:0;color:var(--ink-2);font-size:.95rem}
+
+  /* ---------- check ---------- */
+  .options{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .options button{text-align:start;min-height:56px;padding:12px 18px;font:500 1rem var(--body);color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+  .options button:not(:disabled):hover{border-color:var(--ink)}
+  .options button.correct{border-color:var(--ok);background:#E5F4EE}
+  .options button.wrong{border-color:var(--heat);background:#FBEFF0}
+  .options button:disabled{cursor:default}
+
+  /* ---------- end ---------- */
+  .closing{font-family:var(--display);font-size:clamp(1.35rem,3.6vw,1.75rem);font-weight:600;line-height:1.55;max-width:30em;margin:8px 0 28px}
+  .sources{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:.92rem}
+  .sources h3{font-size:1rem}
+  .sources ol{padding-inline-start:1.3em;margin:0 0 10px}
+
+  .navbar{display:flex;justify-content:space-between;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+  .navbar .btn{min-width:130px}
+  footer{border-top:1px solid var(--line);font-size:.85rem;color:var(--ink-2)}
+  footer .inner{max-width:980px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px 28px}
+
+  @media (max-width:700px){
+    html{font-size:16px}
+    main{padding-top:24px}
+    .hero-pair{gap:10px}
+    .how{grid-template-columns:1fr;gap:12px}
+    .ring{max-width:200px}
+    .lab{grid-template-columns:1fr 1fr;grid-template-areas:"link link" "real twin";gap:8px}
+    #realRoom{grid-area:real} #twinRoom{grid-area:twin} #link{grid-area:link}
+    .link{flex-direction:row;padding:2px 6px 4px;gap:10px}
+    .room{padding:10px 10px 8px;border-radius:14px}
+    .room-head{flex-wrap:wrap}
+    .room-head h3{font-size:.85rem}
+    .room svg{margin:6px 0 4px}
+    .temp{font-size:1.6rem}
+    .chip{font-size:.72rem;padding:1px 7px}
+    .facts{font-size:.76rem;grid-template-columns:1fr;gap:0}
+    .facts dd{text-align:start;margin-bottom:5px;font-size:.85rem}
+    .brand{font-size:.88rem}
+    .top-inner{padding-top:8px}
+    .facts .wide{display:none}
+    .stale-tag{font-size:.7rem}
+    .case div{grid-template-columns:1fr;gap:2px}
+    .roles{grid-template-columns:1fr}
+    .pair{grid-template-columns:1fr}
+    .roles > div:nth-child(n){padding-inline:0;border-inline-start:0}
+    .contrast th,.contrast td{padding:9px 8px;overflow-wrap:anywhere}
+    .seg button{font-size:.88rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .link.flowing .packet{animation:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip"></a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="5" width="11" height="16" rx="2" fill="#15233F"/><rect x="14" y="5" width="11" height="16" rx="2" fill="none" stroke="#1E5AA8" stroke-width="1.6" stroke-dasharray="2.5 2"/></svg>
+      <span data-t="brand"></span>
+    </div>
+    <button class="lang-btn" id="langBtn" type="button"></button>
+  </div>
+  <div class="progress">
+    <div class="segments" id="segments" aria-hidden="true"></div>
+    <div class="progress-text" id="progressText" aria-live="polite"></div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 1. Start -->
+  <section class="panel" aria-labelledby="h-start">
+    <h1 id="h-start" tabindex="-1" data-t="startTitle"></h1>
+    <p class="lead measure" data-t="startP1"></p>
+    <div class="hero-pair" aria-hidden="true">
+      <figure><div id="heroFull"></div><figcaption data-t="heroA"></figcaption></figure>
+      <figure><div id="heroEmpty"></div><figcaption data-t="heroB"></figcaption></figure>
+    </div>
+    <p class="prompt measure" data-t="startQ"></p>
+    <p class="note" data-t="startNote"></p>
+  </section>
+
+  <!-- 2. What is it -->
+  <section class="panel" aria-labelledby="h-what">
+    <h2 id="h-what" tabindex="-1" data-t="whatTitle"></h2>
+    <p class="lead measure" data-t="whatP1"></p>
+    <p class="measure" data-t="whatP2"></p>
+    <div class="pair">
+      <div class="pcard model">
+        <div id="modelViz" aria-hidden="true"></div>
+        <h3 data-t="modelT"></h3>
+        <p class="tag"><span data-t="noData"></span></p>
+        <p data-t="modelD"></p>
+      </div>
+      <div class="pcard twinc">
+        <div id="twinMini" aria-hidden="true"></div>
+        <h3 data-t="twinT"></h3>
+        <p class="tag live" data-t="liveData"></p>
+        <p data-t="twinD"></p>
+      </div>
+    </div>
+    <p class="keynote measure" data-t="unlike"></p>
+  </section>
+
+  <!-- 3. How it works -->
+  <section class="panel" aria-labelledby="h-how">
+    <h2 id="h-how" tabindex="-1" data-t="howTitle"></h2>
+    <p class="measure" data-t="howIntro"></p>
+    <div class="how">
+      <svg class="ring" viewBox="0 0 260 260" aria-hidden="true" id="ring"></svg>
+      <ol class="steps">
+        <li><strong data-t="l1"></strong><span data-t="l1d"></span></li>
+        <li class="key"><strong data-t="l2"></strong><span data-t="l2d"></span></li>
+        <li><strong data-t="l3"></strong><span data-t="l3d"></span></li>
+        <li><strong data-t="l4"></strong><span data-t="l4d"></span></li>
+        <li><strong data-t="l5"></strong><span data-t="l5d"></span></li>
+        <li><strong data-t="l6"></strong><span data-t="l6d"></span></li>
+      </ol>
+    </div>
+    <p class="note measure" style="margin-top:12px" data-t="howNote"></p>
+    <p class="keynote measure" data-t="howKey"></p>
+  </section>
+
+  <!-- 4. Try it -->
+  <section class="panel" aria-labelledby="h-try">
+    <h2 id="h-try" tabindex="-1" data-t="tryTitle"></h2>
+    <p class="sim-label" data-t="simLabel"></p>
+
+    <div class="stepper" role="group" aria-labelledby="h-try">
+      <button type="button" data-sub="1"></button>
+      <button type="button" data-sub="2"></button>
+      <button type="button" data-sub="3"></button>
+    </div>
+    <p class="instruction" id="instruction"></p>
+
+    <div class="lab">
+      <div class="room real" id="realRoom">
+        <div class="room-head"><h3 data-t="realTitle"></h3></div>
+        <div id="realViz" aria-hidden="true"></div>
+        <div class="readout"><span class="temp" id="realTemp"></span><span class="chip" id="realChip"></span></div>
+        <dl class="facts">
+          <dt data-t="kvStudents"></dt><dd id="realStudents"></dd>
+          <dt class="wide" data-t="kvOutside"></dt><dd class="wide" id="realOutside"></dd>
+          <dt class="wide" data-t="kvAc"></dt><dd class="wide" id="realAc"></dd>
+          <dt data-t="kvEnergy"></dt><dd><span class="energy" id="realEnergy" aria-hidden="true"><i></i><i></i><i></i></span></dd>
+        </dl>
+      </div>
+
+      <div class="link" id="link">
+        <div class="wire" aria-hidden="true"><span class="packet"></span><span class="packet"></span><span class="packet"></span></div>
+        <span class="link-state" id="linkText" aria-live="polite"></span>
+      </div>
+
+      <div class="room twin" id="twinRoom">
+        <div class="room-head"><h3 data-t="twinTitle"></h3><span class="stale-tag" data-t="unlinked"></span></div>
+        <div id="twinViz" aria-hidden="true"></div>
+        <div class="readout"><span class="temp" id="twinTemp"></span><span class="chip" id="twinChip"></span></div>
+        <dl class="facts">
+          <dt data-t="kvStudentsKnown"></dt><dd id="twinStudents"></dd>
+          <dt class="wide" data-t="kvOutsideKnown"></dt><dd class="wide" id="twinOutside"></dd>
+          <dt class="wide" data-t="kvAcTest"></dt><dd class="wide" id="twinAc"></dd>
+          <dt data-t="kvEnergy"></dt><dd><span class="energy" id="twinEnergy" aria-hidden="true"><i></i><i></i><i></i></span></dd>
+          <dt data-t="kvLast"></dt><dd id="lastUpdate"></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control">
+        <label for="students"><span data-t="ctlStudents"></span> <output id="studentsOut" for="students"></output></label>
+        <input type="range" id="students" min="0" max="60" step="1">
+      </div>
+      <div class="control">
+        <label for="outside"><span data-t="ctlOutside"></span> <output id="outsideOut" for="outside"></output></label>
+        <input type="range" id="outside" min="30" max="48" step="1">
+      </div>
+
+      <div class="control" id="acControl">
+        <p class="clabel" id="acLabel" data-t="ctlAc"></p>
+        <div class="seg" role="group" aria-labelledby="acLabel">
+          <button type="button" data-ac="off"></button>
+          <button type="button" data-ac="low"></button>
+          <button type="button" data-ac="medium"></button>
+          <button type="button" data-ac="high"></button>
+        </div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn blue" id="applyBtn" data-t="applyBtn"></button></div>
+      </div>
+
+      <div class="control" id="sensorControl">
+        <button type="button" class="btn alert" id="sensorBtn"></button>
+      </div>
+
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <button type="button" class="btn quiet" id="resetBtn" data-t="resetBtn"></button>
+        <button type="button" class="btn" id="nextSubBtn" data-t="nextSubBtn"></button>
+      </div>
+    </div>
+    <p class="disclaimer measure" data-t="disclaimer"></p>
+  </section>
+
+  <!-- 5. On campus -->
+  <section class="panel" aria-labelledby="h-campus">
+    <h2 id="h-campus" tabindex="-1" data-t="campusTitle"></h2>
+    <p class="sim-label" data-t="caseLabel"></p>
+    <dl class="case">
+      <div><dt data-t="cProblemT"></dt><dd data-t="cProblem"></dd></div>
+      <div><dt data-t="cBenefitT"></dt><dd data-t="cBenefit"></dd></div>
+      <div><dt data-t="cLimitT"></dt><dd data-t="cLimit"></dd></div>
+      <div><dt data-t="cConcernT"></dt><dd data-t="cConcern"></dd></div>
+      <div class="safe"><dt data-t="cSafeT"></dt><dd data-t="cSafe"></dd></div>
+      <div class="safe owner"><dt data-t="cOwnerT"></dt><dd data-t="cOwner"></dd></div>
+    </dl>
+    <h3 data-t="respTitle"></h3>
+    <div class="roles">
+      <div><h3 data-t="rPlanT"></h3><p data-t="rPlan"></p></div>
+      <div><h3 data-t="rImplT"></h3><p data-t="rImpl"></p></div>
+      <div><h3 data-t="rMgmtT"></h3><p data-t="rMgmt"></p></div>
+      <div><h3 data-t="rGovT"></h3><p data-t="rGov"></p></div>
+    </div>
+  </section>
+
+  <!-- 6. Check -->
+  <section class="panel" aria-labelledby="h-check">
+    <h2 id="h-check" tabindex="-1" data-t="checkTitle"></h2>
+    <p class="prompt measure" data-t="checkQ"></p>
+    <div class="options" role="group" aria-labelledby="h-check">
+      <button type="button" data-opt="a"></button>
+      <button type="button" data-opt="b"></button>
+      <button type="button" data-opt="c"></button>
+    </div>
+    <div class="feedback" id="checkFeedback" role="status" aria-live="polite"></div>
+    <p style="margin-top:12px"><button type="button" class="btn quiet hidden" id="retryBtn" data-t="retryBtn"></button></p>
+  </section>
+
+  <!-- 7. End -->
+  <section class="panel" aria-labelledby="h-end">
+    <h2 id="h-end" tabindex="-1" data-t="endTitle"></h2>
+    <p class="closing" data-t="takeaway"></p>
+    <p data-t="evalIntro"></p>
+    <a class="btn solid" id="evalLink" href="#EVALUATION-LINK" data-t="evalBtn"></a>
+    <div class="sources" id="sources">
+      <h3 id="srcHead" tabindex="-1" data-t="srcTitle"></h3>
+      <ol id="refList"></ol>
+      <p><button type="button" class="btn hidden" id="returnBtn" data-t="returnBtn"></button></p>
+      <p class="note" data-t="aiNote"></p>
+    </div>
+  </section>
+
+  <nav class="navbar" aria-label="pages">
+    <button type="button" class="btn" id="backBtn"></button>
+    <button type="button" class="btn solid" id="nextBtn"></button>
+  </nav>
+</main>
+
+<footer>
+  <div class="inner">
+    <span data-t="teamId"></span>
+    <a href="#EVALUATION-LINK" data-t="evalFooter"></a>
+    <span data-t="footSim"></span>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   ALL TEXTS — teammates edit here only (Arabic + English)
+   ========================================================= */
+const T = {
+/* Citations: write {1,2,3} after a sentence; it becomes a link to the references. */
+ar: {
+  docTitle:"التوأم الرقمي في خمس دقائق", brand:"التوأم الرقمي في خمس دقائق", skip:"انتقلي إلى المحتوى",
+  langBtn:"English", back:"السابق", next:"التالي", finish:"إلى الخلاصة", progress:(i,n)=>`الجزء ${i} من ${n}`,
+
+  /* 01 Introduction — Yosra */
+  startTitle:"ماذا لو استطعنا تجربة القرار قبل تنفيذه؟",
+  startP1:"تخيلي قاعة دراسية ممتلئة بالطالبات في يوم حار، لكن التكييف لا يكفي لتبريدها. وفي وقت آخر، تكون القاعة شبه فارغة، بينما يعمل التكييف بالقوة نفسها.",
+  heroA:"ممتلئة في يوم حار، والتكييف لا يكفي", heroB:"شبه فارغة، والتكييف بالقوة نفسها",
+  startQ:"ماذا لو جربنا إعدادات التكييف على نسخة رقمية من القاعة قبل تغييرها في الواقع؟ هنا يأتي دور التوأم الرقمي.",
+  startNote:"مدة التجربة 5–6 دقائق تقريباً. لا تحتاجين حساباً ولا صوتاً.",
+
+  /* 02–03 Definition and comparison — Yosra */
+  whatTitle:"ما هو التوأم الرقمي (Digital Twin)؟",
+  whatP1:"التوأم الرقمي هو تمثيل افتراضي لشيء أو نظام حقيقي، يتم تحديثه باستمرار باستخدام البيانات اللحظية أو شبه اللحظية القادمة من نظيره الحقيقي، مما يتيح المراقبة والمحاكاة ودعم اتخاذ القرارات. {1,2,3}",
+  whatP2:"في مثالنا، يمثل التوأم القاعة ويتلقى بيانات الحرارة وعدد الطالبات لتجربة إعدادات التكييف قبل تطبيقها.",
+  modelT:"المجسم ثلاثي الأبعاد", modelD:"يمثل شكل القاعة، ولا يتطلب اتصالاً ببياناتها الحقيقية. {3}",
+  twinT:"التوأم الرقمي", twinD:"يعكس حالة القاعة وسلوكها، ويتحدّث وفق البيانات الواردة إليه، ويدعم المراقبة والمحاكاة واتخاذ القرارات. {1,2,3}",
+  noData:"لا بيانات", liveData:"بيانات حية: 23.4° و30 طالبة",
+  unlike:"ما يميز التوأم الرقمي عن المجسم ثلاثي الأبعاد الثابت هو ارتباطه بالنظام الحقيقي من خلال البيانات اللحظية أو شبه اللحظية. {2,3}",
+
+  /* 04 How it works — Yosra */
+  howTitle:"كيف يعمل؟",
+  howIntro:"في مثال القاعة، يعمل التوأم الرقمي في حلقة متصلة من ست خطوات:",
+  l1:"الحساسات", l1d:"تقيس الحساسات درجة الحرارة وعدد الطالبات داخل القاعة. {1,3}",
+  l2:"مزامنة البيانات", l2d:"تُرسل البيانات اللحظية من حساسات القاعة إلى التوأم الرقمي ليظل متزامناً مع القاعة الحقيقية. {1,3}",
+  l3:"تحديث التوأم", l3d:"يتحدّث النموذج الرقمي ليعكس الحالة الحالية للقاعة. {1,2}",
+  l4:"المحاكاة", l4d:"تُجرّب إعدادات مختلفة للتكييف لمعرفة نتائجها المتوقعة. {2,3}",
+  l5:"اتخاذ القرار", l5d:"يُختار إعداد مناسب لتحقيق التوازن بين الراحة واستهلاك الطاقة. {2,3}",
+  l6:"التنفيذ", l6d:"يُطبّق الإعداد المختار على التكييف الحقيقي، وتجمع الحساسات بيانات جديدة لتتكرر الحلقة. {1,2}",
+  howNote:"هذه الخطوات تبسيط تعليمي لسيناريو القاعة، وليست معياراً عاماً لكل التوائم الرقمية.",
+  howKey:"إذا انقطع الاتصال بالحساسات، فلن يعكس التوأم التغيرات الجديدة في القاعة، وقد تصبح توصياته غير دقيقة. {1} جرّبي ذلك بنفسك في الجزء التالي.",
+
+  /* Interaction — Rahaf */
+  tryTitle:"جرّبي بنفسك",
+  simLabel:"نموذج تعليمي مبسط، والأرقام توضيحية وليست قياسات حقيقية.",
+  sub:(n)=>`الخطوة ${n}`,
+  instr1:"غيّري عدد الطالبات أو حرارة الخارج، ولاحظي كيف يتبع التوأم القاعة.",
+  instr2:"جربي إعداد التكييف على التوأم قبل تغييره في القاعة الحقيقية.",
+  instr3:"افصلي الحساسات ولاحظي الفرق بين القاعة الحقيقية والتوأم.",
+  realTitle:"القاعة الحقيقية (محاكاة)", twinTitle:"التوأم الرقمي",
+  kvStudents:"عدد الطالبات", kvOutside:"حرارة الخارج", kvAc:"التكييف",
+  kvStudentsKnown:"عدد الطالبات (حسب البيانات)", kvOutsideKnown:"حرارة الخارج (حسب البيانات)",
+  kvAcTest:"إعداد التكييف المُجرَّب", kvEnergy:"الطاقة النسبية", kvLast:"آخر تحديث",
+  ctlStudents:"عدد الطالبات في القاعة:", ctlOutside:"حرارة الخارج:", ctlAc:"إعداد التكييف على التوأم:",
+  ac:{off:"مطفأ",low:"منخفض",medium:"متوسط",high:"مرتفع"},
+  applyBtn:"طبقي على القاعة الحقيقية", resetBtn:"ابدئي من جديد", nextSubBtn:"الخطوة التالية",
+  disconnect:"افصلي الحساسات", reconnect:"أعيدي توصيل الحساسات",
+  linked:"الحساسات متصلة", unlinked:"الحساسات مفصولة",
+  now:"الآن", ago:(m)=>`قبل ${m} دقيقة`,
+  comfy:"مريحة", hot:"حارّة", cold:"باردة",
+  fbSync:"الحساسات في القاعة قاست التغيير وأرسلته للتوأم، فتحدث. هذا الارتباط المستمر بالبيانات هو ما يجعله توأمًا وليس مجرد مجسم.",
+  fbOk:"جربتِ القرار على النسخة الافتراضية ووجدتِ إعدادًا مريحًا قبل أن تلمسي التكييف الحقيقي. هذه فائدة المحاكاة.",
+  fbCold:"القاعة ستصبح باردة وتستهلك طاقة أكثر من اللازم. جربي إعدادًا أقل.",
+  fbHot:"الإعداد لا يكفي لهذا العدد وهذه الحرارة. جربي إعدادًا أعلى.",
+  fbApplied:(t)=>`طُبّق الإعداد على القاعة فأصبحت حرارتها ${t}°. أُغلقت الحلقة: قرار جُرّب على التوأم ثم نُفّذ في الواقع.`,
+  fbDisc:"فُصلت الحساسات. راقبي: طالبات جدد يدخلن القاعة…",
+  fbStale:"التوأم ما زال يعرض القاعة كما كانت قبل انقطاع البيانات. بدون بيانات حديثة يتحول إلى نموذج ثابت قديم، وأي توصية منه قد تكون خاطئة.",
+  fbNoUpdate:"تغيّرت القاعة لكن التوأم لم يعرف، لأن الحساسات مفصولة.",
+  fbRecon:"عاد الاتصال، وتحدث التوأم ليعكس أحدث بيانات القاعة.",
+  fbReset:"عادت جميع القيم إلى البداية.",
+  disclaimer:"هذه محاكاة تعليمية مبسطة توضح مفهوم التوأم الرقمي. جميع البيانات والقيم افتراضية وليست قياسات حقيقية، ولا يرتبط النموذج بأي حساسات أو أنظمة جامعية فعلية.",
+
+  /* Campus application — Rahaf */
+  campusTitle:"التطبيق الجامعي",
+  caseLabel:"جامعة خيالية، وليست خدمة أو سياسة أو موافقة حقيقية من جامعة الملك عبدالعزيز.",
+  cProblemT:"المشكلة والمتأثرون", cProblem:"قاعات تبرد بجدول ثابت، فتكون حارة وهي ممتلئة وباردة وهي شبه فارغة. يتأثر الطالبات وأعضاء هيئة التدريس وإدارة المرافق.",
+  cBenefitT:"الفائدة المحتملة", cBenefit:"ضبط التبريد حسب الحضور والحرارة الفعليين، وتجربة الإعدادات على التوأم قبل تطبيقها.",
+  cLimitT:"القيود", cLimit:"تعطل حساس أو قراءته الخاطئة قد يؤدي إلى توصيات خاطئة. النموذج مبسط ولا يشمل الشمس وفتح الأبواب وأعطال المكيف.",
+  cConcernT:"المخاوف الأخلاقية", cConcern:"عد الحضور بالكاميرات أو أجهزة الجوال قد يكشف من حضرت ومتى، أي تتبع أفراد بدل عد أرقام.",
+  cSafeT:"الضمانة", cSafe:"العد يكون رقمًا مجمعًا ومجهول الهوية فقط (حساسات عد أو حرارة، بدون كاميرات ولا تخزين هويات أو أجهزة).",
+  cOwnerT:"المسؤول عن الضمانة", cOwner:"لجنة حوكمة البيانات في الجامعة.",
+  respTitle:"المسؤوليات",
+  rPlanT:"التخطيط: إدارة المرافق والاستدامة", rPlan:"تحدد هدف التوأم والقاعات المشمولة ونطاق الراحة والحدود قبل البدء.",
+  rImplT:"التنفيذ: فريق تقنية المعلومات والهندسة", rImpl:"يركب الحساسات ويربطها بالتوأم ويختبر دقته قبل التشغيل.",
+  rMgmtT:"الإدارة: فريق تشغيل المرافق", rMgmt:"يراقب الحساسات يوميًا ويصلح الأعطال ويحدث النموذج.",
+  rGovT:"الحوكمة: لجنة حوكمة البيانات", rGov:"تضع قواعد ما يجمع وما لا يجمع وتتحقق من الالتزام بعدم جمع بيانات شخصية.",
+
+  /* Understanding check — Rahaf */
+  checkTitle:"سؤال الفهم",
+  checkQ:"حساس عدد الحضور متوقف منذ ساعتين، والتوأم يوصي بإعداد تكييف منخفض. ماذا تفعلين؟",
+  optA:"أطبق التوصية فورًا، فالتوأم دقيق دائمًا.",
+  optB:"أتحقق من الحساس وأحدث البيانات أولًا، ثم أعتمد التوصية.",
+  optC:"أعتمد التوصية لأن شكل القاعة في التوأم مطابق للحقيقية.",
+  fbA:"غير صحيح. التوأم لا يعرف إلا ما تنقله الحساسات. بيانات عمرها ساعتان قد لا تعكس عدد الحاضرات الآن.",
+  fbB:"صحيح. دقة التوأم من دقة بياناته وحداثتها، فالخطوة الأولى إصلاح الحساس.",
+  fbC:"غير صحيح. تطابق الشكل لا يكفي. ما يجعل التوأم مفيدًا هو البيانات الحية، لا المجسم.",
+  retryBtn:"حاولي مرة أخرى",
+
+  /* Conclusion — Rahaf; references — Yosra */
+  endTitle:"الخلاصة",
+  takeaway:"التوأم الرقمي نسخة افتراضية تبقى مرتبطة بالشيء الحقيقي ببيانات مستمرة. نجرب القرار على النسخة قبل تنفيذه في الواقع، ودقتها لا تتجاوز دقة بياناتها.",
+  evalIntro:"شكرًا لتجربتك! شاركينا تقييمك.",
+  evalBtn:"قيّمي التجربة", srcTitle:"المصادر",
+  returnBtn:"العودة إلى حيث كنتِ",
+  aiNote:"استُخدمت أدوات ذكاء اصطناعي في المساعدة على الصياغة والترجمة والبرمجة، وراجع الفريق المحتوى وتحقق من المصادر. القيم والمعادلة ونطاق الراحة ومؤشر الطاقة من تصميم الفريق لأغراض تعليمية.",
+  teamId:"رقم الفريق: 4", evalFooter:"رابط التقييم", footSim:"كل البيانات في هذا الموقع محاكاة لغرض التعلّم."
+},
+
+en: {
+  docTitle:"Digital Twin in Five Minutes", brand:"Digital Twin in Five Minutes", skip:"Skip to content",
+  langBtn:"العربية", back:"Back", next:"Next", finish:"To the conclusion", progress:(i,n)=>`Part ${i} of ${n}`,
+
+  startTitle:"What if we could test a decision before applying it?",
+  startP1:"Imagine a classroom full of students on a hot day, but the air conditioning is not providing enough cooling. At another time, the classroom is nearly empty, yet the air conditioning runs at the same level.",
+  heroA:"Full on a hot day; the AC is not enough", heroB:"Nearly empty; the AC runs at the same level",
+  startQ:"What if we could test cooling settings on a digital version of the classroom before changing them in reality? This is where Digital Twin technology comes in.",
+  startNote:"About 5–6 minutes. No account or sound needed.",
+
+  whatTitle:"What is a Digital Twin?",
+  whatP1:"A digital twin is a virtual representation of a physical object or system, updated using real-time or near-real-time data from its physical counterpart. It enables monitoring, simulation and informed decision-making. {1,2,3}",
+  whatP2:"In our example, it represents a classroom and receives temperature and occupancy data to test cooling settings before applying them.",
+  modelT:"3D model", modelD:"Represents the appearance of the classroom and does not require a connection to real-world data. {3}",
+  twinT:"Digital twin", twinD:"Represents the classroom’s condition and behavior, updates using incoming data, and supports monitoring, simulation and decisions. {1,2,3}",
+  noData:"No data", liveData:"Live data: 23.4° and 30 students",
+  unlike:"Unlike a static 3D model, a digital twin is connected to its physical counterpart through real-time or near-real-time data. {2,3}",
+
+  howTitle:"How does it work?",
+  howIntro:"In the classroom example, the digital twin works in a connected loop of six steps:",
+  l1:"Sensors", l1d:"Sensors measure classroom temperature and occupancy. {1,3}",
+  l2:"Data synchronization", l2d:"Real-time sensor data is sent to the digital twin to keep it synchronized with the physical classroom. {1,3}",
+  l3:"Twin update", l3d:"The digital model updates to reflect the classroom’s current condition. {1,2}",
+  l4:"Simulation", l4d:"Different cooling settings are tested to predict potential outcomes. {2,3}",
+  l5:"Decision-making", l5d:"A suitable setting is selected to balance comfort and energy use. {2,3}",
+  l6:"Implementation", l6d:"The selected setting is applied to the physical AC system, and sensors collect new data to repeat the loop. {1,2}",
+  howNote:"These steps are an educational simplification of the classroom scenario, not a universal standard for all digital twins.",
+  howKey:"If the sensor connection is lost, the twin no longer reflects new changes in the classroom, and its recommendations may become inaccurate. {1} Try it yourself in the next part.",
+
+  tryTitle:"Try it yourself",
+  simLabel:"Simplified educational model. Values are illustrative, not real measurements.",
+  sub:(n)=>`Step ${n}`,
+  instr1:"Change the number of students or the outside temperature. Observe how the twin follows the classroom.",
+  instr2:"Try an AC setting on the twin before changing the real classroom.",
+  instr3:"Disconnect the sensors and compare the real classroom with its twin.",
+  realTitle:"Real classroom (simulated)", twinTitle:"Digital twin",
+  kvStudents:"Students", kvOutside:"Outside temperature", kvAc:"AC",
+  kvStudentsKnown:"Students (from data)", kvOutsideKnown:"Outside temp (from data)",
+  kvAcTest:"AC setting tested", kvEnergy:"Relative energy", kvLast:"Last updated",
+  ctlStudents:"Students in the room:", ctlOutside:"Outside temperature:", ctlAc:"AC setting on the twin:",
+  ac:{off:"Off",low:"Low",medium:"Medium",high:"High"},
+  applyBtn:"Apply to real classroom", resetBtn:"Start again", nextSubBtn:"Next step",
+  disconnect:"Disconnect sensors", reconnect:"Reconnect sensors",
+  linked:"Sensors connected", unlinked:"Sensors disconnected",
+  now:"now", ago:(m)=>`${m} minute(s) ago`,
+  comfy:"Comfortable", hot:"Hot", cold:"Cold",
+  fbSync:"The sensors detected the change and sent it to the twin. This continuous data connection makes it a twin, not just a model.",
+  fbOk:"You tested a decision virtually and found a comfortable setting before changing the real AC. This is the benefit of simulation.",
+  fbCold:"The room will be too cold and use more energy than necessary. Try a lower setting.",
+  fbHot:"This setting is insufficient for the occupancy and outdoor temperature. Try a higher setting.",
+  fbApplied:(t)=>`The setting was applied to the classroom, which is now ${t}°. The loop is closed: a decision tested on the twin, then carried out in reality.`,
+  fbDisc:"Sensors disconnected. Watch: new students are entering the room…",
+  fbStale:"The twin still shows the classroom as it was before the data stopped. Without fresh data it becomes an outdated static model, and its recommendations may be wrong.",
+  fbNoUpdate:"The classroom changed, but the twin does not know, because the sensors are disconnected.",
+  fbRecon:"The connection is restored. The twin now reflects the latest classroom data.",
+  fbReset:"All values are back to the start.",
+  disclaimer:"This is a simplified educational simulation demonstrating the concept of a digital twin. All data and values are illustrative rather than actual measurements. The model is not connected to real sensors or university systems.",
+
+  campusTitle:"Campus application",
+  caseLabel:"A fictional university scenario, not an actual service, policy or approval from King Abdulaziz University.",
+  cProblemT:"Problem and stakeholders", cProblem:"Fixed cooling schedules leave crowded rooms hot and nearly empty rooms cold. Students, instructors and facilities staff are affected.",
+  cBenefitT:"Potential benefit", cBenefit:"Adjust cooling to actual occupancy and temperature; test settings virtually before applying them.",
+  cLimitT:"Limitations", cLimit:"Faulty or inaccurate sensors can lead to incorrect recommendations. The simplified model excludes sunlight, open doors and AC faults.",
+  cConcernT:"Ethical concern", cConcern:"Counting occupancy using cameras or phones may reveal who attended and when.",
+  cSafeT:"Safeguard", cSafe:"Collect aggregate anonymous counts only, using count or temperature sensors. No cameras or storage of identities or device identifiers.",
+  cOwnerT:"Safeguard owner", cOwner:"University Data Governance Committee.",
+  respTitle:"Responsibilities",
+  rPlanT:"Planning: Facilities and Sustainability Department", rPlan:"Defines the twin’s goal, covered classrooms, comfort range and boundaries before starting.",
+  rImplT:"Implementation: IT and Engineering Team", rImpl:"Installs sensors, connects them to the twin and tests accuracy before operation.",
+  rMgmtT:"Management: Facilities Operations Team", rMgmt:"Monitors sensors daily, repairs faults and updates the model.",
+  rGovT:"Governance: Data Governance Committee", rGov:"Sets rules for what is collected and checks that no personal data are gathered.",
+
+  checkTitle:"Understanding check",
+  checkQ:"The occupancy sensor has been offline for two hours, and the digital twin recommends a low AC setting. What should you do?",
+  optA:"Apply the recommendation immediately because the twin is always accurate.",
+  optB:"Check the sensor and update the data first, then follow the recommendation.",
+  optC:"Follow the recommendation because the virtual classroom looks identical to the real one.",
+  fbA:"Incorrect. The twin only knows what its sensors report. Two-hour-old data may not reflect current occupancy.",
+  fbB:"Correct. The twin’s accuracy depends on the accuracy and freshness of its data. The first step is to repair the sensor.",
+  fbC:"Incorrect. Matching appearance is not enough. Live data, not the model’s appearance, makes the twin useful.",
+  retryBtn:"Try again",
+
+  endTitle:"Conclusion",
+  takeaway:"A digital twin is a virtual counterpart continuously connected to its real-world counterpart through data. Decisions can be tested virtually before applying them in reality, and the twin is only as accurate as its data.",
+  evalIntro:"Thank you for exploring! Share your feedback.",
+  evalBtn:"Rate this experience", srcTitle:"References",
+  returnBtn:"Back to where you were",
+  aiNote:"AI tools assisted with drafting, translation and coding; the team reviewed the content and verified the sources. The formula, comfort range, energy indicator and values are team-designed for teaching.",
+  teamId:"Team ID: 4", evalFooter:"Evaluation link", footSim:"All data on this site is simulated for learning."
+}
+};
+
+/* References (same in both languages) — Yosra */
+const REFS = [
+  {n:1, text:"NIST. (2025). Security and Trust Considerations for Digital Twin Technology. NIST IR 8356.", url:"https://doi.org/10.6028/NIST.IR.8356"},
+  {n:2, text:"National Academies of Sciences, Engineering, and Medicine. (2024). Foundational Research Gaps and Future Directions for Digital Twins.", url:"https://nationalacademies.org/read/26894/chapter/2"},
+  {n:3, text:"IBM. What is a digital twin?", url:"https://www.ibm.com/think/topics/digital-twin"}
+];
+
+
+/* ===================== MODEL (illustrative) ===================== */
+const COOL = {off:0, low:2, medium:4, high:6};
+const ENERGY = {off:0, low:1, medium:2, high:3};
+const COMFORT_MIN = 22, COMFORT_MAX = 25;
+const temp = (outside, n, ac) => 22 + 0.2*(outside-30) + 0.1*n - COOL[ac];
+
+const START = {students:30, outside:42, realAc:'medium', twinAc:'medium'};
+let lang = 'ar', page = 0, sub = 1, lastCheck = null;
+let S = {};
+let syncTimer = null, staleTimer = null, enterTimer = null, flowTimer = null;
+
+function resetState(){
+  clearTimeout(syncTimer); clearInterval(staleTimer); clearTimeout(enterTimer);
+  S = {...START, connected:true, twinStudents:START.students, twinOutside:START.outside, minutes:0, fb:'', fbKind:''};
+}
+const t = k => T[lang][k];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = x => x.toFixed(1);
+
+/* ===================== DRAWINGS ===================== */
+// thermal colour: cold blue → comfortable green → warm amber → hot red
+const STOPS = [[19,[58,111,196]],[22,[46,143,112]],[24.6,[46,143,112]],[25.8,[244,164,58]],[29.5,[200,65,75]]];
+function thermal(v){
+  if(v<=STOPS[0][0]) return `rgb(${STOPS[0][1]})`;
+  for(let i=1;i<STOPS.length;i++){
+    const [b,cb]=STOPS[i], [a,ca]=STOPS[i-1];
+    if(v<=b){ const k=(v-a)/(b-a); return `rgb(${ca.map((c,j)=>Math.round(c+(cb[j]-c)*k)).join(',')})`; }
+  }
+  return `rgb(${STOPS[STOPS.length-1][1]})`;
+}
+
+// top-down classroom plan: AC on the top wall, board at the front, 60 seats (6 rows × 10)
+function roomSVG({kind, n, tv, ac, stale=false, id}){
+  const twin = kind==='twin', model = kind==='model';
+  const stroke = twin ? '#1E5AA8' : model ? '#8592A6' : '#15233F';
+  const heat = thermal(tv);
+  let seats = '';
+  for(let r=0;r<6;r++) for(let c=0;c<10;c++){
+    const i = r*10+c, x = 42+c*24, y = 74+r*19, on = i<n;
+    seats += model
+      ? `<circle cx="${x}" cy="${y}" r="5.2" fill="#fff" stroke="#A9B4C4" stroke-width="1"/>`
+      : twin
+      ? `<circle cx="${x}" cy="${y}" r="5.2" fill="${on?'#1E5AA8':'none'}" stroke="#1E5AA8" stroke-width="1" ${on?'':'stroke-opacity=".45"'}/>`
+      : `<circle cx="${x}" cy="${y}" r="5.6" fill="${on?'#15233F':'#fff'}" stroke="${on?'#15233F':'#B7C2D0'}" stroke-width="1"/>`;
+  }
+  let air = '';
+  for(let k=0;k<ENERGY[ac];k++){
+    const y = 36+k*7;
+    air += `<path d="M118 ${y} q11 -4 22 0 t22 0 t22 0" fill="none" stroke="${twin?'#1E5AA8':'#3A6FC4'}" stroke-width="1.6" stroke-linecap="round" opacity="${0.9-k*0.2}"/>`;
+  }
+  const grid = twin ? `<defs><pattern id="g-${id}" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#C9D8EA" stroke-width=".7"/></pattern>
+    <pattern id="h-${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" fill="#C8414B" opacity=".18"/></pattern></defs>
+    <rect x="0" y="0" width="300" height="200" fill="url(#g-${id})"/>` : '';
+  return `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+    ${grid}
+    <rect x="14" y="22" width="272" height="168" rx="${twin?4:10}" fill="${model?'#F3F6F9':heat}" fill-opacity="${model?1:twin?0.16:0.26}" stroke="${stroke}" stroke-width="${twin?1.4:2}" ${twin?'stroke-dasharray="5 3"':''}/>
+    <rect x="128" y="16" width="44" height="12" rx="3" fill="${twin?'#E8F0FA':'#fff'}" stroke="${stroke}" stroke-width="1.4"/>
+    ${air}
+    <rect x="34" y="52" width="92" height="5" rx="2" fill="${stroke}" opacity=".7"/>
+    ${seats}
+    ${twin && stale ? `<rect x="14" y="22" width="272" height="168" rx="4" fill="url(#h-${id})"/>` : ''}
+  </svg>`;
+}
+
+function drawRing(){
+  const cx=130, cy=130, R=96, nodes=6;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D5DEE8" stroke-width="10"/>
+           <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#15233F" stroke-width="1.4" stroke-dasharray="3 5"/>`;
+  for(let i=0;i<nodes;i++){
+    const a = -Math.PI/2 + i*2*Math.PI/nodes, x = cx+R*Math.cos(a), y = cy+R*Math.sin(a), key = i===1;
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${key?21:18}" fill="${key?'#1E5AA8':'#fff'}" stroke="${key?'#1E5AA8':'#15233F'}" stroke-width="1.6"/>
+          <text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" font-family="Readex Pro, sans-serif" font-weight="600" font-size="17" fill="${key?'#fff':'#15233F'}">${i+1}</text>`;
+  }
+  s += `<path d="M${cx-14} ${cy} a14 14 0 1 1 4 10" fill="none" stroke="#1E5AA8" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M${cx-17} ${cy+5} l7 6 l2 -9" fill="none" stroke="#1E5AA8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  $('#ring').innerHTML = s;
+}
+
+/* ===================== CITATIONS ===================== */
+let returnPage = null;
+const cite = str => typeof str==='string' ? str.replace(/\s?\{([\d,]+)\}/g, (m,n)=>` <a class="cite" href="#sources" data-cite="${n}">[${n}]</a>`) : str;
+document.addEventListener('click', e => {
+  const a = e.target.closest('.cite'); if(!a) return;
+  e.preventDefault(); returnPage = page; showPage(panels.length-1, false);
+  $('#returnBtn').classList.remove('hidden');
+  $('#sources').scrollIntoView(); $('#srcHead').focus({preventScroll:true});
+});
+
+/* ===================== PAGES ===================== */
+const panels = $$('section.panel');
+$('#segments').innerHTML = panels.map(()=>'<i></i>').join('');
+function showPage(i, focus=true){
+  page = Math.max(0, Math.min(panels.length-1, i));
+  panels.forEach((p,k)=>p.classList.toggle('active', k===page));
+  $$('#segments i').forEach((s,k)=>{ s.className = k<page ? 'done' : k===page ? 'now' : ''; });
+  $('#progressText').textContent = t('progress')(page+1, panels.length);
+  $('#backBtn').disabled = page===0;
+  $('#backBtn').textContent = t('back');
+  const last = page===panels.length-1;
+  $('#nextBtn').classList.toggle('hidden', last);
+  $('#nextBtn').textContent = page===panels.length-2 ? t('finish') : t('next');
+  if(focus){ window.scrollTo({top:0}); const h = panels[page].querySelector('h1,h2'); h && h.focus({preventScroll:true}); }
+}
+
+/* ===================== LANGUAGE ===================== */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+  document.title = t('docTitle');
+  $$('[data-t]').forEach(el => { el.innerHTML = cite(t(el.dataset.t)); });
+  $('#refList').innerHTML = REFS.map(r=>`<li id="ref${r.n}" dir="ltr">${r.text} <a href="${r.url}" target="_blank" rel="noopener">${r.url.replace('https://','')}</a></li>`).join('');
+  $('#returnBtn').classList.toggle('hidden', returnPage===null);
+  $('#langBtn').textContent = t('langBtn');
+  $('#langBtn').setAttribute('lang', lang==='ar' ? 'en' : 'ar');
+  $$('[data-ac]').forEach(b => b.textContent = t('ac')[b.dataset.ac]);
+  $$('[data-sub]').forEach(b => b.textContent = t('sub')(b.dataset.sub));
+  $$('[data-opt]').forEach(b => b.textContent = t('opt'+b.dataset.opt.toUpperCase()));
+  if(lastCheck) answer(lastCheck, false);
+  showPage(page, false);
+  render();
+}
+
+/* ===================== INTERACTION ===================== */
+function chip(el, v){
+  el.className = 'chip ' + (v<COMFORT_MIN ? 'cold' : v>COMFORT_MAX ? 'hot' : 'good');
+  el.textContent = v<COMFORT_MIN ? t('cold') : v>COMFORT_MAX ? t('hot') : t('comfy');
+}
+function energy(el, ac){ [...el.children].forEach((i,k)=>i.classList.toggle('on', k<ENERGY[ac])); }
+
+function render(){
+  const realT = temp(S.outside, S.students, S.realAc);
+  const twinT = temp(S.twinOutside, S.twinStudents, S.twinAc);
+  $('#realViz').innerHTML = roomSVG({kind:'real', n:S.students, tv:realT, ac:S.realAc, id:'r'});
+  $('#twinViz').innerHTML = roomSVG({kind:'twin', n:S.twinStudents, tv:twinT, ac:S.twinAc, stale:!S.connected, id:'t'});
+  $('#realTemp').textContent = fmt(realT)+'°';
+  $('#twinTemp').textContent = fmt(twinT)+'°';
+  chip($('#realChip'), realT); chip($('#twinChip'), twinT);
+  $('#realStudents').textContent = S.students;
+  $('#realOutside').textContent = S.outside+'°';
+  $('#realAc').textContent = t('ac')[S.realAc];
+  $('#twinStudents').textContent = S.twinStudents;
+  $('#twinOutside').textContent = S.twinOutside+'°';
+  $('#twinAc').textContent = t('ac')[S.twinAc];
+  energy($('#realEnergy'), S.realAc); energy($('#twinEnergy'), S.twinAc);
+  $('#lastUpdate').textContent = S.connected ? t('now') : t('ago')(S.minutes);
+
+  $('#students').value = S.students; $('#studentsOut').textContent = S.students;
+  $('#outside').value = S.outside; $('#outsideOut').textContent = S.outside+'°C';
+
+  $('#link').classList.toggle('off', !S.connected);
+  $('#linkText').textContent = S.connected ? t('linked') : t('unlinked');
+  $('#twinRoom').classList.toggle('stale', !S.connected);
+  $('#sensorBtn').textContent = S.connected ? t('disconnect') : t('reconnect');
+  $('#sensorBtn').className = 'btn ' + (S.connected ? 'alert' : 'blue');
+
+  $$('[data-ac]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ac===S.twinAc)));
+  $('#applyBtn').disabled = S.twinAc===S.realAc;
+
+  $$('[data-sub]').forEach(b => b.removeAttribute('aria-current'));
+  $(`[data-sub="${sub}"]`).setAttribute('aria-current','step');
+  $('#instruction').textContent = t('instr'+sub);
+  $('#acControl').classList.toggle('hidden', sub<2);
+  $('#sensorControl').classList.toggle('hidden', sub<3);
+  $('#nextSubBtn').classList.toggle('hidden', sub>=3);
+
+  const fb = $('#feedback');
+  fb.className = 'feedback' + (S.fbKind ? ' '+S.fbKind : '');
+  fb.textContent = typeof S.fb === 'function' ? S.fb() : (S.fb ? t(S.fb) : '');
+}
+function say(key, kind=''){ S.fb = key; S.fbKind = kind; }
+
+function flow(){
+  const l = $('#link'); clearTimeout(flowTimer);
+  l.classList.remove('flowing'); void l.offsetWidth; l.classList.add('flowing');
+  flowTimer = setTimeout(()=>l.classList.remove('flowing'), 1200);
+}
+function sync(){ S.twinStudents = S.students; S.twinOutside = S.outside; S.minutes = 0; }
+
+function onSlider(){
+  S.students = +$('#students').value;
+  S.outside = +$('#outside').value;
+  clearTimeout(syncTimer);
+  if(S.connected){
+    render(); flow();
+    syncTimer = setTimeout(()=>{ sync(); say('fbSync'); render(); }, 650);
+  } else { say('fbNoUpdate','bad'); render(); }
+}
+function onAc(ac){
+  S.twinAc = ac;
+  const v = temp(S.twinOutside, S.twinStudents, ac);
+  if(v<COMFORT_MIN) say('fbCold','warn'); else if(v>COMFORT_MAX) say('fbHot','warn'); else say('fbOk');
+  render();
+}
+function onApply(){
+  S.realAc = S.twinAc;
+  const v = fmt(temp(S.outside, S.students, S.realAc));
+  S.fb = () => t('fbApplied')(v); S.fbKind = '';
+  render();
+}
+function onSensor(){
+  if(S.connected){
+    S.connected = false; S.minutes = 0;
+    say('fbDisc','bad'); render();
+    enterTimer = setTimeout(()=>{ S.students = Math.min(60, S.students+20); say('fbStale','bad'); render(); }, 1200);
+    staleTimer = setInterval(()=>{ S.minutes = Math.min(120, S.minutes+5); $('#lastUpdate').textContent = t('ago')(S.minutes); }, 1500);
+  } else {
+    clearInterval(staleTimer); clearTimeout(enterTimer);
+    S.connected = true; flow(); sync(); say('fbRecon'); render();
+  }
+}
+
+/* ===================== CHECK ===================== */
+function answer(opt, move=true){
+  lastCheck = opt;
+  $$('[data-opt]').forEach(b => { b.classList.remove('correct','wrong'); b.disabled = true; });
+  $(`[data-opt="${opt}"]`).classList.add(opt==='b' ? 'correct' : 'wrong');
+  const fb = $('#checkFeedback');
+  fb.className = 'feedback' + (opt==='b' ? '' : ' bad');
+  fb.textContent = t('fb'+opt.toUpperCase());
+  $('#retryBtn').classList.remove('hidden');
+  if(move) $('#retryBtn').focus({preventScroll:true});
+}
+function retry(){
+  lastCheck = null;
+  $$('[data-opt]').forEach(b => { b.classList.remove('correct','wrong'); b.disabled = false; });
+  $('#checkFeedback').textContent = ''; $('#checkFeedback').className = 'feedback';
+  $('#retryBtn').classList.add('hidden');
+  $('[data-opt="a"]').focus();
+}
+
+/* ===================== WIRING ===================== */
+$('#langBtn').onclick = () => { lang = lang==='ar' ? 'en' : 'ar'; try{localStorage.setItem('dt-lang',lang)}catch(e){} applyLang(); };
+$('#backBtn').onclick = () => showPage(page-1);
+$('#nextBtn').onclick = () => showPage(page+1);
+$('#students').oninput = onSlider;
+$('#outside').oninput = onSlider;
+$$('[data-ac]').forEach(b => b.onclick = () => onAc(b.dataset.ac));
+$('#applyBtn').onclick = onApply;
+$('#sensorBtn').onclick = onSensor;
+$('#resetBtn').onclick = () => { resetState(); sub = 1; say('fbReset'); render(); };
+$('#nextSubBtn').onclick = () => { sub = Math.min(3, sub+1); S.fb=''; render(); };
+$$('[data-sub]').forEach(b => b.onclick = () => { sub = +b.dataset.sub; S.fb=''; render(); });
+$$('[data-opt]').forEach(b => b.onclick = () => answer(b.dataset.opt));
+$('#retryBtn').onclick = retry;
+$('#returnBtn').onclick = () => { const p = returnPage; returnPage = null; $('#returnBtn').classList.add('hidden'); showPage(p); };
+
+try{ const saved = localStorage.getItem('dt-lang'); if(saved==='en'||saved==='ar') lang = saved; }catch(e){}
+resetState();
+drawRing();
+$('#heroFull').innerHTML = roomSVG({kind:'real', n:58, tv:27.8, ac:'medium', id:'hf'});
+$('#heroEmpty').innerHTML = roomSVG({kind:'real', n:5, tv:20.2, ac:'medium', id:'he'});
+$('#modelViz').innerHTML = roomSVG({kind:'model', n:0, tv:23, ac:'off', id:'mv'});
+$('#twinMini').innerHTML = roomSVG({kind:'twin', n:30, tv:23.4, ac:'medium', id:'tm'});
+applyLang();
+showPage(0, false);
+</script>
+</body>
+</html>

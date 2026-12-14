@@ -147,6 +147,11 @@
   .control label,.control .clabel{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:2px}
   .control output{font-family:var(--display);font-weight:600;font-size:1.1rem}
   input[type=range]{width:100%;height:40px;accent-color:var(--ink);cursor:pointer}
+  .group{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 4px;margin:0 0 12px}
+  #sensorControl.group{padding-bottom:14px}
+  .group.current{border-color:var(--blue);background:var(--blue-soft)}
+  .gtitle{font-family:var(--display);font-weight:600;font-size:.95rem;color:var(--ink-2);margin:0 0 6px}
+  .group.current .gtitle{color:var(--blue)}
   .seg{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--blue);border-radius:12px;overflow:hidden}
   .seg button{min-height:46px;font:500 .95rem var(--body);background:var(--white);color:var(--blue);border:0;border-inline-start:1px solid var(--grid);cursor:pointer}
   .seg button:first-child{border-inline-start:0}
@@ -347,6 +352,8 @@
     </div>
 
     <div class="controls">
+      <div class="group" data-g="1">
+      <p class="gtitle" data-t="g1"></p>
       <div class="control">
         <label for="students"><span data-t="ctlStudents"></span> <output id="studentsOut" for="students"></output></label>
         <input type="range" id="students" min="0" max="60" step="1">
@@ -355,8 +362,10 @@
         <label for="outside"><span data-t="ctlOutside"></span> <output id="outsideOut" for="outside"></output></label>
         <input type="range" id="outside" min="30" max="48" step="1">
       </div>
+      </div>
 
-      <div class="control" id="acControl">
+      <div class="group" data-g="2" id="acControl">
+        <p class="gtitle" data-t="g2"></p>
         <p class="clabel" id="acLabel" data-t="ctlAc"></p>
         <div class="seg" role="group" aria-labelledby="acLabel">
           <button type="button" data-ac="off"></button>
@@ -367,7 +376,8 @@
         <div class="row" style="margin-top:12px"><button type="button" class="btn blue" id="applyBtn" data-t="applyBtn"></button></div>
       </div>
 
-      <div class="control" id="sensorControl">
+      <div class="group" data-g="3" id="sensorControl">
+        <p class="gtitle" data-t="g3"></p>
         <button type="button" class="btn alert" id="sensorBtn"></button>
       </div>
 
@@ -458,7 +468,7 @@ ar: {
   startP1:"تخيلي قاعة دراسية ممتلئة بالطالبات في يوم حار، لكن التكييف لا يكفي لتبريدها. وفي وقت آخر، تكون القاعة شبه فارغة، بينما يعمل التكييف بالقوة نفسها.",
   heroA:"ممتلئة في يوم حار، والتكييف لا يكفي", heroB:"شبه فارغة، والتكييف بالقوة نفسها",
   startQ:"ماذا لو جربنا إعدادات التكييف على نسخة رقمية من القاعة قبل تغييرها في الواقع؟ هنا يأتي دور التوأم الرقمي.",
-  startNote:"مدة التجربة 5–6 دقائق تقريباً. لا تحتاجين حساباً ولا صوتاً.",
+  startNote:"مدة التجربة 4–6 دقائق تقريباً. لا تحتاجين حساباً ولا صوتاً.",
 
   /* 02–03 Definition and comparison — Yosra */
   whatTitle:"ما هو التوأم الرقمي (Digital Twin)؟",
@@ -494,6 +504,8 @@ ar: {
   kvAcTest:"إعداد التكييف المُجرَّب", kvEnergy:"الطاقة النسبية", kvLast:"آخر تحديث",
   ctlStudents:"عدد الطالبات في القاعة:", ctlOutside:"حرارة الخارج:", ctlAc:"إعداد التكييف على التوأم:",
   ac:{off:"مطفأ",low:"منخفض",medium:"متوسط",high:"مرتفع"},
+  g1:"الخطوة 1: غيّري حالة القاعة", g2:"الخطوة 2: جرّبي القرار على التوأم", g3:"الخطوة 3: اختبري انقطاع البيانات",
+  fbAlready:"هذا الإعداد مطبّق على القاعة بالفعل. اختاري إعداداً مختلفاً على التوأم أولاً، ثم طبّقيه.",
   applyBtn:"طبقي على القاعة الحقيقية", resetBtn:"ابدئي من جديد", nextSubBtn:"الخطوة التالية",
   disconnect:"افصلي الحساسات", reconnect:"أعيدي توصيل الحساسات",
   linked:"الحساسات متصلة", unlinked:"الحساسات مفصولة",
@@ -555,7 +567,7 @@ en: {
   startP1:"Imagine a classroom full of students on a hot day, but the air conditioning is not providing enough cooling. At another time, the classroom is nearly empty, yet the air conditioning runs at the same level.",
   heroA:"Full on a hot day; the AC is not enough", heroB:"Nearly empty; the AC runs at the same level",
   startQ:"What if we could test cooling settings on a digital version of the classroom before changing them in reality? This is where Digital Twin technology comes in.",
-  startNote:"About 5–6 minutes. No account or sound needed.",
+  startNote:"About 4–6 minutes. No account or sound needed.",
 
   whatTitle:"What is a Digital Twin?",
   whatP1:"A digital twin is a virtual representation of a physical object or system, updated using real-time or near-real-time data from its physical counterpart. It enables monitoring, simulation and informed decision-making. {1,2,3}",
@@ -588,6 +600,8 @@ en: {
   kvAcTest:"AC setting tested", kvEnergy:"Relative energy", kvLast:"Last updated",
   ctlStudents:"Students in the room:", ctlOutside:"Outside temperature:", ctlAc:"AC setting on the twin:",
   ac:{off:"Off",low:"Low",medium:"Medium",high:"High"},
+  g1:"Step 1: Change the classroom", g2:"Step 2: Test a decision on the twin", g3:"Step 3: Test a data loss",
+  fbAlready:"This setting is already applied to the classroom. Choose a different setting on the twin first, then apply it.",
   applyBtn:"Apply to real classroom", resetBtn:"Start again", nextSubBtn:"Next step",
   disconnect:"Disconnect sensors", reconnect:"Reconnect sensors",
   linked:"Sensors connected", unlinked:"Sensors disconnected",
@@ -851,13 +865,11 @@ function render(){
   $('#sensorBtn').className = 'btn ' + (S.connected ? 'alert' : 'blue');
 
   $$('[data-ac]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ac===S.twinAc)));
-  $('#applyBtn').disabled = S.twinAc===S.realAc;
 
   $$('[data-sub]').forEach(b => b.removeAttribute('aria-current'));
   $(`[data-sub="${sub}"]`).setAttribute('aria-current','step');
   $('#instruction').textContent = t('instr'+sub);
-  $('#acControl').classList.toggle('hidden', sub<2);
-  $('#sensorControl').classList.toggle('hidden', sub<3);
+  $$('.group').forEach(g => g.classList.toggle('current', +g.dataset.g===sub));
   $('#nextSubBtn').classList.toggle('hidden', sub>=3);
 
   const fb = $('#feedback');
@@ -883,18 +895,22 @@ function onSlider(){
   } else { say('fbNoUpdate','bad'); render(); }
 }
 function onAc(ac){
+  sub = Math.max(sub, 2);
   S.twinAc = ac;
   const v = temp(S.twinOutside, S.twinStudents, ac);
   if(v<COMFORT_MIN) say('fbCold','warn'); else if(v>COMFORT_MAX) say('fbHot','warn'); else say('fbOk');
   render();
 }
 function onApply(){
+  sub = Math.max(sub, 2);
+  if(S.twinAc===S.realAc){ say('fbAlready','warn'); render(); return; }
   S.realAc = S.twinAc;
   const v = fmt(temp(S.outside, S.students, S.realAc));
   S.fb = () => t('fbApplied')(v); S.fbKind = '';
   render();
 }
 function onSensor(){
+  sub = 3;
   if(S.connected){
     S.connected = false; S.minutes = 0;
     say('fbDisc','bad'); render();

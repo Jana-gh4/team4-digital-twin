@@ -40,7 +40,7 @@ This is a simplified educational simulation. All data and values are illustrativ
 ## References
 
 1. NIST. (2025). *Security and Trust Considerations for Digital Twin Technology.* NIST IR 8356. https://doi.org/10.6028/NIST.IR.8356
-2. National Academies of Sciences, Engineering, and Medicine. (2024). *Foundational Research Gaps and Future Directions for Digital Twins.* https://doi.org/10.17226/26894
+2. National Academies of Sciences, Engineering, and Medicine. (2024). *Foundational Research Gaps and Future Directions for Digital Twins.* https://www.ncbi.nlm.nih.gov/books/NBK605499/
 3. IBM. *What is a digital twin?* https://www.ibm.com/think/topics/digital-twin
 
 ## AI use

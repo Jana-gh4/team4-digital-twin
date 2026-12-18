@@ -4,7 +4,7 @@
 **Team ID:** 4
 **Live site:** https://jana-gh4.github.io/team4-digital-twin/
 
-An interactive, bilingual (Arabic/English) website that helps beginner college students understand what a digital twin is and how it works, in about 5–6 minutes.
+An interactive, bilingual (Arabic/English) website that helps beginner college students understand what a digital twin is and how it works, in about 4–6 minutes.
 
 ## Learning journey
 
